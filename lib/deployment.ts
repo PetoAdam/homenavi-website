@@ -147,7 +147,7 @@ export function getRecommendation(answers: DeploymentAnswers): Recommendation {
     : ["Your selected existing host. A separate gateway is optional, not a baseline requirement."];
   const optionalHardware: string[] = [];
   const limitations: string[] = [];
-  const services = ["Homenavi core", "PostgreSQL", "Redis", "EMQX", "SeaweedFS", "Nginx edge"];
+  const services = ["Homenavi core", "PostgreSQL", "Valkey", "Mosquitto", "SeaweedFS", "Nginx edge"];
   const why = [profile.summary];
   const hardwareRecommendations: Recommendation["hardwareRecommendations"] = [];
   const remoteAccess: Recommendation["remoteAccess"] = [];

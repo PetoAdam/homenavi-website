@@ -40,9 +40,19 @@ First verify local access and keep Homenavi authentication enabled. For remote a
 
 Use the [Quickstart](/guides/quickstart) for verified commands. Before relying on the instance, review persistent storage, backups, networking, TLS, secrets, and upgrade strategy. The project `.env.example` is the authoritative configuration template; do not copy undocumented variables from third-party examples.
 
+Compose defaults to Mosquitto for MQTT 5 and Valkey for Redis-protocol cache/session storage. The Helm HA profile instead uses VerneMQ with clustered broker discovery and Valkey Sentinel. EMQX remains a single-node compatibility option that requires separate license review before production use.
+
+Core Homenavi services connect through MQTT 5. Integrations that own a separate direct MQTT client remain independently versioned and should be checked against the broker profile they use.
+
+Mosquitto and Zigbee2MQTT use the documented `MOSQUITTO_*` and `ZIGBEE2MQTT_CONFIG_*` variables in `.env`, so normal Compose setup does not require broker or Zigbee2MQTT configuration files. Zigbee2MQTT data persists by default; set `MOSQUITTO_PERSISTENCE=true` when broker state should survive restarts. A physical coordinator uses the documented `ZIGBEE2MQTT_DEVICE_MAPPING` and serial-port values in `.env`.
+
 ## Kubernetes checklist
 
 Use the [Self-hosting guide](/guides/self-hosting) and the [main repository Helm runbook](https://github.com/PetoAdam/homenavi/tree/main/helm/homenavi). The chart requires deliberate decisions about StorageClasses, ingress and TLS, external or bundled dependencies, secret injection, monitoring, upgrades, and rollback.
+
+To reuse the same environment variables with Helm, create the runtime secret from the env file and configure `global.envFromSecrets`; Mosquitto reads its `MOSQUITTO_*` values from that secret and Zigbee2MQTT receives its supported environment overrides directly.
+
+For a supported starting HA configuration, install the chart with [`values-ha.yaml`](https://github.com/PetoAdam/homenavi/blob/main/helm/homenavi/values-ha.yaml). It uses VerneMQ, Valkey Sentinel, CloudNativePG, and replicated stateless core services; it requires three worker nodes and persistent volume provisioning.
 
 ## Reference documentation
 

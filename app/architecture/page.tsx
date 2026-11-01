@@ -40,7 +40,7 @@ export default function ArchitecturePage() {
           <p>
             Use Docker Compose for a local or small instance. Use the Helm chart when Kubernetes is
             the right fit; its HA profile scales selected stateless services, uses shared MQTT
-            consumer groups, and supports CNPG PostgreSQL and Redis Sentinel.
+            consumer groups, and supports CNPG PostgreSQL, VerneMQ broker clustering, and Valkey Sentinel.
           </p>
           <a className="btn secondary" href="/deploy">Plan your deployment</a>
         </div>
@@ -96,7 +96,7 @@ export default function ArchitecturePage() {
         </div>
         <dl>
           <div><dt>Focused ownership</dt><dd>Identity, home inventory, device control, dashboards, automation, and history have clear responsibilities.</dd></div>
-          <div><dt>Realtime contracts</dt><dd>EMQX and HDP let services react to the same event while preserving their own data models.</dd></div>
+          <div><dt>Realtime contracts</dt><dd>Mosquitto and HDP let services react to the same event while preserving their own data models; the HA profile uses VerneMQ.</dd></div>
           <div><dt>Practical operations</dt><dd>Compose starts small; Helm can scale selected stateless services when Kubernetes is already the right fit.</dd></div>
         </dl>
       </section>

@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:e2e": "node tests/e2e-responsive.js",
     "test:qa": "node tests/qa-visual.js",
-    "test:ci": "npm run typecheck && npm test && npm run build && npm run test:e2e && npm run test:qa"
+    "test:ci": "npm run typecheck && npm test && npm run build && npm run licenses && npm run test:e2e && npm run test:qa",
+    "licenses": "license-checker-rseidelsohn --production --markdown --out out/third-party-notices.md"
   },
   "repository": {
     "type": "git",
@@ -36,6 +37,7 @@
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "license-checker-rseidelsohn": "^5.0.1",
     "playwright": "^1.64.1",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5"

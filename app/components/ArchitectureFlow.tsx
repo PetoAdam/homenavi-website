@@ -195,7 +195,7 @@ function stateGraph(narrow: boolean): { nodes: Node[]; edges: Edge[] } {
   const items: FlowNodeData[] = [
     { label: "Physical Device", detail: "A device changes state", icon: "device" },
     { label: "Adapter", detail: "Maps vendor data to HDP", icon: "integration" },
-    { label: "EMQX + HDP", detail: "Publishes one shared event", icon: "event", emphasis: true },
+    { label: "MQTT + HDP", detail: "Publishes one shared event", icon: "event", emphasis: true },
     { label: "Device Hub", detail: "Projects current state", icon: "database" },
     { label: "Live surfaces", detail: "Dashboard, history, automation", icon: "client" },
   ];

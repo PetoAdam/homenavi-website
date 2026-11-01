@@ -24,6 +24,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ci
+      - name: Upload third-party notices
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-third-party-notices
+          path: out/third-party-notices.md
       - name: Build container image
         run: docker build --tag homenavi-website:ci .
       - name: Verify container serves the site
