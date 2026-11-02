@@ -15,7 +15,7 @@ const SERVICES = [
   { name: "Dashboard Service", role: "Dashboards, widgets, groups" },
   { name: "Integration Proxy", role: "Deploys and hosts integrations" },
   { name: "Echo Service", role: "Realtime event fan-out" },
-  { name: "EMQX", role: "MQTT broker" },
+  { name: "MQTT broker", role: "Mosquitto by default, VerneMQ for Helm HA" },
   { name: "PostgreSQL", role: "Primary datastore" },
   { name: "Redis", role: "Cache and rate limiting" },
   { name: "SeaweedFS", role: "Object storage" },

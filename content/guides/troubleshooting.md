@@ -11,7 +11,7 @@ Common issues and how to resolve them when running Homenavi.
 
 ## MQTT / device state not updating
 
-- Verify EMQX is running: `docker compose ps | grep emqx`.
+- Verify Mosquitto is running: `docker compose ps mosquitto`.
 - Check the HDP topic model in `doc/hdp.md` in the main repository.
 - For Zigbee devices, enable the `hardware` profile so zigbee2MQTT starts; it is opt-in by default.
 - Confirm the device-hub service has no connection errors in its logs.

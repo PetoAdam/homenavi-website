@@ -23,7 +23,7 @@ docker compose up -d --profile mock-adapter
 Notes:
 
 - Compose pulls prebuilt release images from GitHub Container Registry. Use `docker compose up --build` only when developing from source.
-- The stack defaults to EMQX as the MQTT backbone.
+- The stack defaults to Mosquitto as the MQTT backbone; the Helm HA profile uses VerneMQ.
 - Nginx handles HTTPS/WSS ingress; dev modes are documented in the nginx guide.
 - Nginx is the ingress, so once the edge services are up the platform is reachable at `http://localhost`.
 

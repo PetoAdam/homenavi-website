@@ -30,7 +30,7 @@ docker compose pull
 docker compose up -d
 ```
 
-This starts the platform: nginx ingress, API gateway, auth, user, dashboard, device-hub, entity registry, history, automation, weather, integration-proxy, EMQX, PostgreSQL, Redis, and SeaweedFS.
+This starts the platform: nginx ingress, API gateway, auth, user, dashboard, device-hub, entity registry, history, automation, weather, integration-proxy, Mosquitto, PostgreSQL, Valkey, and SeaweedFS.
 
 ## 4. Open the app
 
