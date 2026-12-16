@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Integration, capabilities, formatVersion } from "../../lib/integrations";
+import { Integration, capabilities, formatVersion, integrationDetailHref } from "../../lib/integrations";
+import { useMarketplace } from "../../lib/useMarketplace";
 
 type Filter = "all" | "verified" | "featured" | "trending";
 type Sort = "name" | "updated" | "downloads";
 
 export default function MarketplaceClient({
-  integrations,
-  source,
+  integrations: initial,
 }: {
   integrations: Integration[];
-  source: "live" | "cache";
 }) {
+  const { integrations, status, retry } = useMarketplace(initial);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("updated");
@@ -37,7 +37,7 @@ export default function MarketplaceClient({
       if (sort === "downloads") return b.downloads - a.downloads;
       const bDate = b.updated_at || b.created_at || "";
       const aDate = a.updated_at || a.created_at || "";
-      return bDate < aDate ? -1 : 1;
+      return bDate.localeCompare(aDate);
     });
 
   return (
@@ -73,14 +73,15 @@ export default function MarketplaceClient({
         </label>
       </div>
 
-      <p className="marketplace-source">
-        {source === "live" ? "Showing live marketplace data." : "Showing cached marketplace data."}
+      <p className="marketplace-source" aria-live="polite">
+        {status === "live" ? "Showing live marketplace data. " : status === "loading" ? integrations.length ? "Checking for the latest marketplace data; showing a snapshot. " : "Checking for the latest marketplace data. " : integrations.length ? "Marketplace unavailable; showing a snapshot. " : "Marketplace unavailable; no saved data is available. "}
         {filtered.length} integration{filtered.length === 1 ? "" : "s"}.
+        {status === "unavailable" ? <> <button type="button" className="marketplace-retry" onClick={retry}>Try again</button></> : null}
       </p>
 
       <div className="grid cols-3">
         {filtered.map((i) => (
-          <a key={i.id} className="integration-card" href={`/marketplace/${i.id}`}>
+          <a key={i.id} className="integration-card" href={integrationDetailHref(i.id)}>
             <div className="integration-card-head">
               <h3>{i.name}</h3>
               <div className="integration-badges">
@@ -103,7 +104,7 @@ export default function MarketplaceClient({
         ))}
         {filtered.length === 0 && (
           <div className="glass-card">
-            <p className="card-desc">No integrations match your search.</p>
+            <p className="card-desc">{query || filter !== "all" ? "No integrations match your search." : "No integrations are available."}</p>
           </div>
         )}
       </div>

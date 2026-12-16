@@ -1,7 +1,8 @@
 import { Metadata } from "next";
-import { GlassCard, CodeBlock, ScreenshotFrame, Pill } from "../components/ui";
-import { loadMarketplace, formatVersion } from "../../lib/marketplace";
-import { capabilities } from "../../lib/integrations";
+import { GlassCard, CodeBlock, ScreenshotFrame } from "../components/ui";
+import { loadMarketplace } from "../../lib/marketplace";
+import { MarketplaceProvider } from "../components/MarketplaceProvider";
+import { MarketplaceCount, RegisteredIntegrations } from "./RegisteredIntegrations";
 
 export const metadata: Metadata = {
   title: "Integrations",
@@ -43,7 +44,7 @@ export default async function IntegrationsPage() {
   const { integrations } = await loadMarketplace();
 
   return (
-    <>
+    <MarketplaceProvider initial={integrations}>
       <section className="section hero reveal">
         <div className="hero-copy">
           <p className="eyebrow">Integration layer</p>
@@ -67,7 +68,7 @@ export default async function IntegrationsPage() {
             </a>
           </div>
           <div className="hero-meta">
-            <span>{integrations.length} integrations registered</span>
+            <MarketplaceCount />
             <span className="meta-sep" aria-hidden="true">/</span>
             <span>7 manifest contract fields</span>
             <span className="meta-sep" aria-hidden="true">/</span>
@@ -161,39 +162,7 @@ export default async function IntegrationsPage() {
         </div>
       </section>
 
-      <section className="section reveal">
-        <h2 className="page-title">Registered integrations</h2>
-        <p className="page-subtitle">
-          Each entry links to its marketplace detail page with manifest, previews and install
-          instructions.
-        </p>
-        <div className="integration-grid">
-          {integrations.map((integration) => (
-            <a
-              key={integration.id}
-              className="integration-card"
-              href={`/marketplace/${integration.id}`}
-            >
-              <div className="integration-card-head">
-                <h3>{integration.name}</h3>
-                <div className="integration-badges">
-                  {integration.verified && <Pill variant="success" label="Verified" />}
-                  <Pill variant="primary" label={formatVersion(integration.version)} />
-                </div>
-              </div>
-              <p className="card-desc">{integration.description}</p>
-              <div className="integration-meta">
-                <span>{integration.publisher}</span>
-                <div className="caps">
-                  {capabilities(integration).slice(0, 3).map((c) => (
-                    <span key={c}>{c}</span>
-                  ))}
-                </div>
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
+      <RegisteredIntegrations />
 
       <section className="section reveal">
         <div className="glass-card">
@@ -219,6 +188,6 @@ npm install && npm run dev`}
           </div>
         </div>
       </section>
-    </>
+    </MarketplaceProvider>
   );
 }

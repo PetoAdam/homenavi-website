@@ -15,7 +15,7 @@ export default function Nav() {
     <header className="site-nav">
       <div className="container nav-inner">
         <a className="brand" href="/">
-          <span className="brand-name">Homenavi</span>
+          <span className="brand-name">homenavi<span className="brand-dot" aria-hidden="true">.</span></span>
         </a>
         <NavClient links={links} />
       </div>
