@@ -38,6 +38,8 @@ export default function Footer() {
             <li><a href="https://github.com/PetoAdam/homenavi/issues" rel="external">Issues</a></li>
             <li><a href="https://discord.gg/NhrYCtgNWk" rel="external">Discord</a></li>
             <li><a href="/community">Community page</a></li>
+            <li><a href="/privacy">Privacy information (draft)</a></li>
+            <li><a href="/terms">Terms information (draft)</a></li>
           </ul>
         </div>
       </div>

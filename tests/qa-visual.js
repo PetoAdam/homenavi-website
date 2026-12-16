@@ -95,6 +95,78 @@ async function main() {
       "install manifest includes Android 192px and 512px icons"
     );
 
+    for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {
+      await page.setViewportSize(viewport);
+      for (const [url, title, other] of [["/privacy", "Privacy policy", "/terms"], ["/terms", "Terms of service", "/privacy"]]) {
+        await page.goto(BASE + url, { waitUntil: "networkidle" });
+        const heading = await page.getByRole("heading", { name: title, exact: true }).count();
+        const links = await page.locator('nav[aria-label="On this page"] a').evaluateAll((nodes) =>
+          nodes.every((node) => Boolean(document.querySelector(node.getAttribute("href"))))
+        );
+        const layout = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+        assert(heading === 1 && links && layout, `${url} at ${viewport.width}px: heading, anchors and layout`);
+        assert(await page.locator(`article a[href="${other}"]`).count() === 1, `${url}: cross-links the other notice`);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+
+    // The exported site must refresh after deployment, including newly published IDs.
+    const marketplaceApi = (url) => url.origin === "https://marketplace.homenavi.org" && url.pathname === "/api/integrations";
+    let marketplaceMode = "live";
+    const requests = [];
+    const fixture = [
+      { id: "new-integration", name: "New integration", version: "2.3.4", description: "Published after this site was built.", publisher: "Example", updated_at: "2030-01-01T00:00:00Z" },
+      { id: "spotify", name: "Spotify", version: "9.8.7", description: "Updated example release.", publisher: "Example", updated_at: "2029-01-01T00:00:00Z" },
+    ];
+    await page.route(marketplaceApi, async (route) => {
+      requests.push(new URL(route.request().url()).searchParams.get("latest"));
+      if (marketplaceMode === "failure") return route.fulfill({ status: 503, headers: { "access-control-allow-origin": "*" }, body: "unavailable" });
+      const body = marketplaceMode === "empty" ? { integrations: [] } : marketplaceMode === "invalid" ? { integrations: "invalid" } : { integrations: fixture };
+      return route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "content-type": "application/json" }, body: JSON.stringify(body) });
+    });
+    await page.goto(BASE + "/marketplace", { waitUntil: "networkidle" });
+    await page.getByText(/Showing live marketplace data/).waitFor();
+    assert((await page.locator("a.integration-card").count()) === 2 && requests.every((value) => value === "true"), "marketplace loads the latest public feed");
+    const freshHref = await page.locator("a.integration-card").filter({ hasText: "New integration" }).getAttribute("href");
+    assert(freshHref === "/marketplace/detail?id=new-integration", "new integration uses a deploy-independent detail URL");
+    await page.goto(BASE + freshHref, { waitUntil: "networkidle" });
+    assert((await page.getByRole("heading", { name: "New integration", exact: true }).count()) === 1, "new integration detail loads after site export");
+    await page.goto(BASE + "/marketplace/spotify", { waitUntil: "networkidle" });
+    await page.getByText("v9.8.7", { exact: true }).first().waitFor();
+    assert(true, "existing detail URLs refresh to the latest version");
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    assert((await page.locator(".roster-row").filter({ hasText: "New integration" }).count()) === 1, "homepage roster refreshes");
+    await page.goto(BASE + "/integrations", { waitUntil: "networkidle" });
+    assert((await page.locator(".integration-card").filter({ hasText: "New integration" }).count()) === 1, "integration directory refreshes");
+    await page.goto(BASE + "/changelog", { waitUntil: "networkidle" });
+    assert((await page.locator(".changelog-entry").filter({ hasText: "New integration" }).count()) === 1, "changelog refreshes");
+    marketplaceMode = "failure";
+    await page.goto(BASE + "/marketplace", { waitUntil: "networkidle" });
+    await page.getByText(/Marketplace unavailable; showing a snapshot/).waitFor();
+    assert((await page.getByRole("button", { name: "Try again" }).count()) === 1, "unavailable API is labelled and can be retried");
+    marketplaceMode = "live";
+    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByText(/Showing live marketplace data/).waitFor();
+    assert((await page.locator("a.integration-card").filter({ hasText: "New integration" }).count()) === 1, "retry restores live data");
+    marketplaceMode = "empty";
+    await page.goto(BASE + "/marketplace", { waitUntil: "networkidle" });
+    await page.getByText(/Showing live marketplace data/).waitFor();
+    assert((await page.locator("a.integration-card").count()) === 0, "an empty live marketplace is not replaced by stale data");
+    marketplaceMode = "invalid";
+    await page.goto(BASE + "/marketplace", { waitUntil: "networkidle" });
+    await page.getByText(/Marketplace unavailable; showing a snapshot/).waitFor();
+    assert(true, "malformed responses are reported rather than shown as live");
+    marketplaceMode = "failure";
+    await page.goto(BASE + "/marketplace/detail?id=new-integration", { waitUntil: "networkidle" });
+    await page.getByRole("heading", { name: "Integration unavailable", exact: true }).waitFor();
+    marketplaceMode = "live";
+    await page.getByRole("button", { name: "Try again" }).click();
+    await page.getByRole("heading", { name: "New integration", exact: true }).waitFor();
+    assert(true, "new detail reports unavailable and recovers when the API returns");
+    await page.unroute(marketplaceApi);
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+
     // Hero heading hierarchy
     const h1 = await page.$("main h1");
     assert(h1, "home has an h1 heading");

@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { Inter, JetBrains_Mono, Manrope } from "next/font/google";
 import "./globals.css";
+import "./legal.css";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import ScrollRail from "./components/ScrollRail";

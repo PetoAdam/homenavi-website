@@ -1,6 +1,8 @@
 import { ScreenshotFrame } from "./components/ui";
 import type { Metadata } from "next";
-import { loadMarketplace, formatVersion } from "../lib/marketplace";
+import { loadMarketplace } from "../lib/marketplace";
+import { MarketplaceProvider } from "./components/MarketplaceProvider";
+import MarketplaceRoster from "./components/home/MarketplaceRoster";
 import DeploymentTabs from "./components/DeploymentTabs";
 import ExplorePlatform from "./components/home/ExplorePlatform";
 
@@ -125,7 +127,6 @@ const WALKTHROUGH: WalkthroughStep[] = [
 
 export default async function HomePage() {
   const marketplace = await loadMarketplace();
-  const rosterIntegrations = marketplace.integrations.slice(0, 5);
 
   return (
     <>
@@ -188,25 +189,7 @@ export default async function HomePage() {
       </section>
 
       {/* Compact integration roster instead of three equal cards. */}
-      <section className="section roster reveal" aria-labelledby="roster-title">
-        <h2 id="roster-title">Integration roster</h2>
-        <p className="roster-count">
-          Showing {rosterIntegrations.length} of {marketplace.integrations.length} integrations
-          <span className="roster-source">
-            {marketplace.source === "live" ? "from marketplace.homenavi.org" : "cached snapshot"}
-          </span>
-        </p>
-        <ul className="roster-list">
-          {rosterIntegrations.map((item) => (
-            <li className="roster-row" key={item.id}>
-              <a href={`/marketplace/${item.id}`}>{item.name}</a>
-              <span className="roster-desc">{item.description}</span>
-              <span className="roster-version">{formatVersion(item.version)}</span>
-            </li>
-          ))}
-        </ul>
-        <a className="btn primary" href="/integrations">Explore all integrations</a>
-      </section>
+      <MarketplaceProvider initial={marketplace.integrations}><MarketplaceRoster /></MarketplaceProvider>
     </>
   );
 }

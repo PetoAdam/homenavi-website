@@ -3,16 +3,16 @@ import { loadMarketplace } from "../../lib/marketplace";
 import MarketplaceClient from "./MarketplaceClient";
 
 export default async function MarketplacePage() {
-  const { integrations, source } = await loadMarketplace();
+  const { integrations } = await loadMarketplace();
 
   return (
     <>
       <section className="section">
         <PageHeader
           title="Marketplace"
-          subtitle="Verified community integrations for devices, dashboards, and automations."
+          subtitle="Community integrations for devices, dashboards, and automations."
         />
-        <MarketplaceClient integrations={integrations} source={source} />
+        <MarketplaceClient integrations={integrations} />
       </section>
     </>
   );

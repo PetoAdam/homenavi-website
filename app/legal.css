@@ -1,0 +1,31 @@
+.legal-layout {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  max-width: 64rem;
+}
+
+.legal-nav {
+  position: sticky;
+  top: 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.legal-nav a { color: var(--color-ink-muted); text-decoration: none; }
+.legal-nav a:hover, .legal-nav a:focus-visible { color: var(--color-primary-soft); }
+.legal-copy { max-width: 48rem; color: var(--color-ink-muted); line-height: 1.75; }
+.legal-copy h2 { color: var(--color-ink); font-size: 1.2rem; margin: 2rem 0 0.55rem; scroll-margin-top: 6rem; }
+.legal-copy p { margin: 0 0 1rem; }
+.legal-copy a { color: var(--color-primary-soft); text-decoration: underline; text-underline-offset: 0.2em; }
+.legal-notice { padding: 1rem 1.1rem; border: 1px solid rgba(224, 164, 92, 0.3); border-radius: 0.85rem; background: rgba(224, 164, 92, 0.08); color: var(--color-ink); }
+
+@media (max-width: 700px) {
+  .legal-layout { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .legal-nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .legal-nav strong { flex-basis: 100%; }
+}

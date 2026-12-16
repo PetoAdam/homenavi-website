@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Open, self-hostable smart-home platform.",
     start_url: "/",
     display: "standalone",
-    background_color: "#1b232d",
-    theme_color: "#1b232d",
+    background_color: "#242e3a",
+    theme_color: "#242e3a",
     icons: [
       {
         src: "/icons/android-chrome-192x192.png",
