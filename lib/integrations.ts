@@ -1,5 +1,7 @@
 // Pure marketplace data helpers — no Node APIs, safe for client components.
 
+export const MARKETPLACE_URL = "https://marketplace.homenavi.org/api/integrations?latest=true";
+
 export interface Integration {
   id: string;
   name: string;
@@ -32,11 +34,47 @@ export interface Integration {
   };
 }
 
+export function integrationDetailHref(id: string): string {
+  return `/marketplace/detail?id=${encodeURIComponent(id)}`;
+}
+
+function webUrl(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function finiteNumber(value: unknown): number {
+  const parsed = Number(value ?? 0);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+export function isMarketplacePayload(raw: unknown): boolean {
+  if (!raw || typeof raw !== "object") return false;
+  const list = Array.isArray(raw) ? raw : (raw as { integrations?: unknown }).integrations;
+  if (!Array.isArray(list)) return false;
+  const ids = new Set<string>();
+  return list.every((item) => {
+    if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id.trim() || ids.has(item.id)) return false;
+    ids.add(item.id);
+    return true;
+  });
+}
+
 export function normalize(raw: unknown): Integration[] {
-  if (!raw) return [];
-  const list = Array.isArray(raw) ? raw : (raw as { integrations?: unknown[] }).integrations ?? [];
+  if (!raw || typeof raw !== "object") return [];
+  const source = Array.isArray(raw) ? raw : (raw as { integrations?: unknown }).integrations;
+  const list: unknown[] = Array.isArray(source) ? source : [];
   return list
-    .filter((i): i is Integration => !!i && typeof (i as Integration).id === "string")
+    .filter((i): i is Integration => !!i && typeof i === "object" && typeof (i as Integration).id === "string" && Boolean((i as Integration).id.trim()))
     .map((i) => ({
       id: String(i.id),
       name: String(i.name ?? i.id),
@@ -45,18 +83,27 @@ export function normalize(raw: unknown): Integration[] {
       publisher: String(i.publisher ?? "Homenavi Community"),
       verified: Boolean(i.verified),
       featured: Boolean(i.featured),
-      trending_score: Number(i.trending_score ?? 0),
-      downloads: Number(i.downloads ?? 0),
-      repo_url: i.repo_url,
-      homepage: i.manifest?.homepage ?? i.homepage,
-      listen_path: i.listen_path,
-      release_tag: i.release_tag,
-      created_at: i.created_at,
-      updated_at: i.updated_at,
-      assets: i.assets,
-      images: i.images ?? [],
-      manifest: i.manifest,
-      deployment_artifacts: i.deployment_artifacts,
+      trending_score: finiteNumber(i.trending_score),
+      downloads: finiteNumber(i.downloads),
+      repo_url: webUrl(i.repo_url),
+      homepage: webUrl(i.manifest?.homepage ?? i.homepage),
+      listen_path: optionalString(i.listen_path),
+      release_tag: optionalString(i.release_tag),
+      created_at: optionalString(i.created_at),
+      updated_at: optionalString(i.updated_at),
+      assets: { icon: webUrl(i.assets?.icon) },
+      images: Array.isArray(i.images) ? i.images.map(webUrl).filter((value): value is string => Boolean(value)) : [],
+      manifest: i.manifest && typeof i.manifest === "object" && !Array.isArray(i.manifest) ? {
+        ...i.manifest,
+        widgets: Array.isArray(i.manifest.widgets) ? i.manifest.widgets.filter((widget) => widget && typeof widget === "object" && typeof widget.type === "string") : [],
+      } : undefined,
+      deployment_artifacts: {
+        compose: { file: webUrl(i.deployment_artifacts?.compose?.file) },
+        helm: {
+          chart_ref: typeof i.deployment_artifacts?.helm?.chart_ref === "string" && /^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$/.test(i.deployment_artifacts.helm.chart_ref) ? i.deployment_artifacts.helm.chart_ref : undefined,
+          version: typeof i.deployment_artifacts?.helm?.version === "string" && /^[A-Za-z0-9][A-Za-z0-9.+_-]*$/.test(i.deployment_artifacts.helm.version) ? i.deployment_artifacts.helm.version : undefined,
+        },
+      },
     }));
 }
 

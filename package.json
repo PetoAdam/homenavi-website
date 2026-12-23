@@ -1,6 +1,6 @@
 {
   "name": "homenavi-website",
-  "version": "1.0.4",
+  "version": "1.1.1",
   "description": "",
   "scripts": {
     "dev": "next dev",
@@ -29,7 +29,7 @@
     "@xyflow/react": "^12.12.0",
     "lucide-react": "^1.63.0",
     "marked": "^18.1.1",
-    "next": "^16.4.2",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

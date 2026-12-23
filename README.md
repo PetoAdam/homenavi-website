@@ -49,26 +49,29 @@ npm run start        # Next.js static server
 | `/features` | Feature walkthrough with real product screenshots |
 | `/integrations` | Integration runtime overview + build-your-own CTA |
 | `/demo` | Live demo entry point with graceful fallback when the demo is unreachable |
-| `/marketplace` | Live marketplace listing (search + filters), fetched from `marketplace.homenavi.org` with a local cache fallback |
-| `/marketplace/[id]` | Integration detail pages (statically generated per integration) |
+| `/marketplace` | Latest marketplace listing with search and filters; falls back to a clearly labelled build snapshot |
+| `/marketplace/detail?id=…` | Live integration details, including entries published after the website was built |
+| `/marketplace/[id]` | Previously generated detail URLs remain available and refresh their content when opened |
 | `/guides` + `/guides/[slug]` | Quickstart, self-hosting, integration setup, automations, MCP, and troubleshooting (markdown in `content/guides/`) |
 | `/architecture` | Advanced view of the platform planes, scoped MCP connection, and deployment options |
 | `/community` | Discord, GitHub, contribution paths |
 | `/changelog` | Release feed derived from marketplace data |
 | `/about` | Platform architecture summary |
+| `/privacy` + `/terms` | Privacy and terms information; both remain drafts pending publisher and legal review |
 
 ## Design system
 
 `app/globals.css` is built on the Homenavi brand palette (`frontend/src/colors.css`), refined for an enterprise editorial layout:
 
 - `--color-bg: #242e3a`, `--color-bg-deep: #1b232d`, `--color-bg-panel: #202832`
-- `--color-primary: #39aa79`, `--color-primary-soft: #57c394`, `--color-primary-deep: #1d5f43`
+- `--color-primary: #39aa79`, `--color-primary-soft: #57c394`, `--color-primary-deep: #1d5f43`, `--color-warm: #f2d89e`
 - ink layer: `--color-ink: #e9eef4`, `--color-ink-muted: #9fb0c0`, `--color-ink-soft: #7d8c99`
 - hairlines and glass surfaces (`--hairline`, `--glass`) instead of heavy card borders
-- layout vars: `--container-width: 1280px`, `--radius-card: 0.75rem`, `--section-gap: 4rem`
+- shared dark glass surfaces, warm accents, and rounded frames for product walkthroughs and feature panels
+- layout vars: `--container-width: 1280px`, `--radius-card: 1rem`, `--section-gap: 4rem`
 - background: layered radial glows, a masked 64px engineering grid, and a fine SVG noise texture
 - scroll rail: a fixed track in the left gutter at ≥1400px viewport width showing scroll progress, section ticks, an animated dot, and a compact scroll-percentage readout
-- header brand mirrors the app sidebar title (`Sidebar.css`): Manrope 900, uppercase, 0.18em tracking, `--color-brand-ink: #e5e4e3` with a soft glow
+- the lowercase system-font wordmark and warm dot match the app; generated icon assets are used for browser and install icons
 - home hero uses the product dashboard as an animated control workspace; subpages use a one-line `.hero-meta` strip
 - integration versions are normalised through `formatVersion` in `lib/integrations.ts` so `vv1.0.0` never renders
 
@@ -88,6 +91,12 @@ node scripts/hero-shots.js     # 2K and mobile screenshots for design review (re
 
 ## Delivery
 
+The privacy and terms pages are not final policies. Before publishing them as
+binding notices, the responsible publisher must supply and verify the missing
+identity, contact, data-handling and jurisdiction-specific details and arrange
+appropriate legal review. Deploying the website is required for the app's
+public links to work.
+
 Every pull request and push to `main` runs type checking, unit tests, Playwright responsive and visual QA, the production build, and a Docker image build. Pushing a semantic version tag such as `v1.0.0` publishes the image to `ghcr.io/petoadam/homenavi-website` with immutable version tags and `latest`, ready for the same unauthenticated K3s pull flow used by Homenavi services.
 
 The Argo CD deployment consumes the immutable full version tag from the
@@ -97,10 +106,21 @@ the GitOps manifest after the GitHub Actions publication has completed.
 ## Data
 
 - `data/marketplace-cache.json` — fallback snapshot of the marketplace API.
-- `public/screenshots/` — product screenshots vendored from the main repo docs, so the site never depends on GitHub raw at runtime.
+- `public/screenshots/` — browser-demo product screenshots, so the site never depends on GitHub raw at runtime. The album cover shown in dashboard screenshots is credited to [Sain (Recordiau) Cyf.](https://commons.wikimedia.org/wiki/File:To_Where_You_Are,_album_cover.jpg) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); the player also shows a blurred and darkened background derived from it.
+
+The static export fetches `https://marketplace.homenavi.org/api/integrations?latest=true`
+in the browser when the homepage, integrations, marketplace, detail or changelog
+page opens. Requests omit credentials and referrers. The public API must permit
+the website's origin via CORS. A build-time snapshot appears while loading and
+if the API is unavailable; the page identifies its state and offers a retry.
+A valid empty feed is shown as empty rather than replaced with old data. The
+query-based detail route is needed because static exports cannot generate paths
+for integration IDs published after deployment; existing generated paths remain
+for old links. Browser JavaScript and network access are required for live data.
 
 ## Testing
 
+- Product screenshots in `public/screenshots/` are high-resolution browser-demo captures. The main dashboard image is 2880×1800; `dashboard-wide.png` and the other captures are 2880×1440. Spotify playback and marketplace content shown there are simulated; the separately hosted demo can differ.
 - **Unit:** `tests/unit.test.ts` — 14 tests for marketplace payload normalization, capability derivation, safe guide rendering, and demo URL.
 - **Responsive E2E:** `tests/e2e-responsive.js` — responsive navigation, homepage discovery, integration roster, marketplace search/filter, and no-overflow checks at desktop and mobile viewports.
 - **Visual QA:** `tests/qa-visual.js` — design-token, contrast, image, metadata, browser favicon, iOS touch icon, Android manifest, guide, marketplace, footer, and navigation checks.

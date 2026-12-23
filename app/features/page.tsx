@@ -42,7 +42,7 @@ export default function FeaturesPage() {
         </div>
 
         <div className="feature-band reverse">
-          <ScreenshotFrame src="/screenshots/dashboard.png" alt="Dashboard with resizable widgets" />
+          <ScreenshotFrame src="/screenshots/dashboard-wide.png" alt="Dashboard with resizable widgets" />
           <div>
             <h3 className="card-title">Dashboards for every household member</h3>
             <p className="card-desc">
@@ -123,7 +123,7 @@ export default function FeaturesPage() {
           {OPERATING_MODEL_ITEMS.map(([index, title, detail, label], itemIndex) => <article className={`walk-row feature-reveal-row${itemIndex % 2 ? " reverse" : ""}`} key={title}>
             <span className="walk-index">{index}</span>
             <div className="walk-text" data-reveal-part><p className="feature-reveal-label">{label}</p><h3>{title}</h3><p>{detail}</p></div>
-            <div className="walk-media feature-reveal-panel" data-reveal-part><span>{index}</span><strong>{label}</strong><i /></div>
+            <div className="walk-media feature-reveal-panel" data-reveal-part aria-hidden="true"><span>{index}</span><strong>{label}</strong><i /></div>
           </article>)}
         </div>
       </section>

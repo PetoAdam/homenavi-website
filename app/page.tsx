@@ -1,8 +1,11 @@
 import { ScreenshotFrame } from "./components/ui";
 import type { Metadata } from "next";
-import { loadMarketplace, formatVersion } from "../lib/marketplace";
+import { loadMarketplace } from "../lib/marketplace";
+import { MarketplaceProvider } from "./components/MarketplaceProvider";
+import MarketplaceRoster from "./components/home/MarketplaceRoster";
 import DeploymentTabs from "./components/DeploymentTabs";
 import ExplorePlatform from "./components/home/ExplorePlatform";
+import WalkthroughRow from "./components/WalkthroughRow";
 
 export const metadata: Metadata = {
   title: "Open, self-hostable smart-home platform",
@@ -125,7 +128,6 @@ const WALKTHROUGH: WalkthroughStep[] = [
 
 export default async function HomePage() {
   const marketplace = await loadMarketplace();
-  const rosterIntegrations = marketplace.integrations.slice(0, 5);
 
   return (
     <>
@@ -159,7 +161,7 @@ export default async function HomePage() {
           <p>From the first paired device to daily control, assistants, and deployment, Homenavi keeps the home connected without losing your control of it.</p>
         </header>
         {WALKTHROUGH.map((step, index) => (
-          <article id={`walk-${index + 1}`} className={`walk-row${step.reverse ? " reverse" : ""}`} data-reveal key={step.route}>
+          <WalkthroughRow id={`walk-${index + 1}`} reverse={step.reverse} key={step.route}>
             <span className="walk-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <div className="walk-text" data-reveal-part>
               <p className="walk-route">{step.route}</p>
@@ -171,7 +173,7 @@ export default async function HomePage() {
             <div className="walk-media" data-reveal-part>
               {step.image ? <ScreenshotFrame src={step.image} alt={step.alt ?? ""} /> : <WalkthroughSystemFrame type={step.visual} />}
             </div>
-          </article>
+          </WalkthroughRow>
         ))}
       </section>
 
@@ -188,25 +190,7 @@ export default async function HomePage() {
       </section>
 
       {/* Compact integration roster instead of three equal cards. */}
-      <section className="section roster reveal" aria-labelledby="roster-title">
-        <h2 id="roster-title">Integration roster</h2>
-        <p className="roster-count">
-          Showing {rosterIntegrations.length} of {marketplace.integrations.length} integrations
-          <span className="roster-source">
-            {marketplace.source === "live" ? "from marketplace.homenavi.org" : "cached snapshot"}
-          </span>
-        </p>
-        <ul className="roster-list">
-          {rosterIntegrations.map((item) => (
-            <li className="roster-row" key={item.id}>
-              <a href={`/marketplace/${item.id}`}>{item.name}</a>
-              <span className="roster-desc">{item.description}</span>
-              <span className="roster-version">{formatVersion(item.version)}</span>
-            </li>
-          ))}
-        </ul>
-        <a className="btn primary" href="/integrations">Explore all integrations</a>
-      </section>
+      <MarketplaceProvider initial={marketplace.integrations}><MarketplaceRoster /></MarketplaceProvider>
     </>
   );
 }
