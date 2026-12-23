@@ -120,7 +120,7 @@ for old links. Browser JavaScript and network access are required for live data.
 
 ## Testing
 
-- Product screenshots in `public/screenshots/` are 2560×1440 captures of the browser-only demo. Spotify playback and marketplace content shown there are simulated; the separately hosted demo can differ.
+- Product screenshots in `public/screenshots/` are high-resolution browser-demo captures. The main dashboard image is 2880×1800; `dashboard-wide.png` and the other captures are 2880×1440. Spotify playback and marketplace content shown there are simulated; the separately hosted demo can differ.
 - **Unit:** `tests/unit.test.ts` — 14 tests for marketplace payload normalization, capability derivation, safe guide rendering, and demo URL.
 - **Responsive E2E:** `tests/e2e-responsive.js` — responsive navigation, homepage discovery, integration roster, marketplace search/filter, and no-overflow checks at desktop and mobile viewports.
 - **Visual QA:** `tests/qa-visual.js` — design-token, contrast, image, metadata, browser favicon, iOS touch icon, Android manifest, guide, marketplace, footer, and navigation checks.

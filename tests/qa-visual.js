@@ -116,6 +116,47 @@ async function main() {
       await fallbackPage.close();
     }
 
+    const framePage = await browser.newPage({ reducedMotion: "reduce" });
+    try {
+      for (const width of [320, 390, 640, 641, 768, 1024, 1280, 1440, 1920]) {
+        await framePage.setViewportSize({ width, height: 900 });
+        await framePage.goto(BASE + "/", { waitUntil: "networkidle" });
+        const frames = await framePage.locator(".walkthrough .walk-media").evaluateAll((elements) => elements.map((element) => {
+          const rect = element.getBoundingClientRect();
+          const content = element.firstElementChild;
+          const contentRect = content.getBoundingClientRect();
+          const textFits = Array.from(content.querySelectorAll("strong")).every((text) => {
+            const textRect = text.getBoundingClientRect();
+            return textRect.top >= contentRect.top && textRect.bottom <= contentRect.bottom && textRect.left >= contentRect.left && textRect.right <= contentRect.right;
+          });
+          return { width: rect.width, height: rect.height, contentHeight: contentRect.height, clipped: content.scrollHeight > content.clientHeight + 1, textFits };
+        }));
+        const consistent = frames.length === 9 && frames.every((frame) =>
+          Math.abs(frame.width - frames[0].width) < 1 && Math.abs(frame.height - frames[0].height) < 1
+          && Math.abs(frame.width / frame.height - 2) < 0.02 && Math.abs(frame.height - frame.contentHeight) < 1 && !frame.clipped && frame.textFits
+        );
+        assert(consistent, `all nine walkthrough frames match and fit at ${width}px`);
+        if (width === 320) {
+          assert(await framePage.locator(".hero-product img").getAttribute("src") === "/screenshots/dashboard.png" && await framePage.locator("#walk-1 img").getAttribute("src") === "/screenshots/dashboard.png", "homepage keeps the original dashboard image");
+        }
+
+        await framePage.goto(BASE + "/features", { waitUntil: "networkidle" });
+        await framePage.locator(".feature-band .screenshot-frame img").evaluateAll(async (images) => {
+          await Promise.all(images.map((image) => { image.loading = "eager"; return image.decode(); }));
+        });
+        const featureFrames = await framePage.locator(".feature-band .screenshot-frame").evaluateAll((elements) => elements.map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { width: rect.width, height: rect.height };
+        }));
+        const featureConsistent = featureFrames.length === 5 && featureFrames.every((frame) =>
+          Math.abs(frame.width - featureFrames[0].width) < 1 && Math.abs(frame.height - featureFrames[0].height) < 1 && Math.abs(frame.width / frame.height - 2) < 0.02
+        );
+        assert(featureConsistent, `all five feature screenshots match at ${width}px`);
+      }
+    } finally {
+      await framePage.close();
+    }
+
     // Design tokens on home
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
     const tokens = await page.evaluate(() => {

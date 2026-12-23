@@ -42,7 +42,7 @@ export default function FeaturesPage() {
         </div>
 
         <div className="feature-band reverse">
-          <ScreenshotFrame src="/screenshots/dashboard.png" alt="Dashboard with resizable widgets" />
+          <ScreenshotFrame src="/screenshots/dashboard-wide.png" alt="Dashboard with resizable widgets" />
           <div>
             <h3 className="card-title">Dashboards for every household member</h3>
             <p className="card-desc">

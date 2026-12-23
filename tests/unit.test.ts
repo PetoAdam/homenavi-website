@@ -10,16 +10,23 @@ import { renderToStaticMarkup } from "react-dom/server";
 import PrivacyPage from "../app/privacy/page";
 import TermsPage from "../app/terms/page";
 import Footer from "../app/components/Footer";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import FeaturesPage from "../app/features/page";
 
 describe("product screenshots", () => {
   it("uses high-resolution demo captures with a taller dashboard", () => {
-    for (const name of ["dashboard", "dashboard-add-widget", "devices", "groups", "map", "auotmation", "automation-edit", "integrations-installed", "integrations-marketplace"]) {
+    for (const name of ["dashboard", "dashboard-wide", "dashboard-add-widget", "devices", "groups", "map", "automation", "automation-edit", "integrations-installed", "integrations-marketplace"]) {
       const png = readFileSync(join(process.cwd(), "public", "screenshots", `${name}.png`));
       expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
       expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2880, name === "dashboard" ? 1800 : 1440]);
     }
+  });
+
+  it("uses the wide dashboard on features and corrects the automation filename", () => {
+    const features = renderToStaticMarkup(createElement(FeaturesPage));
+    expect(features).toContain('src="/screenshots/dashboard-wide.png"');
+    expect(existsSync(join(process.cwd(), "public", "screenshots", "auotmation.png"))).toBe(false);
   });
 });
 
