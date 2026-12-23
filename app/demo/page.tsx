@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { GlassCard, CodeBlock, ScreenshotFrame, Pill } from "../components/ui";
 import { checkDemoStatus, DEMO_URL } from "../../lib/demo";
+import { screenshots } from "../../lib/screenshots";
 
 export const metadata: Metadata = {
   title: "Live demo",
@@ -12,22 +13,22 @@ const EXPERIENCES = [
   {
     title: "Control devices",
     text: "Toggle lights, change scenes, and read live device state from the device list and the room map.",
-    href: "/screenshots/devices.png",
+    href: screenshots.devices,
   },
   {
     title: "Build a dashboard",
     text: "Add widgets from installed integrations and rearrange them on a self-hosted dashboard.",
-    href: "/screenshots/dashboard-add-widget.png",
+    href: screenshots.dashboardAddWidget,
   },
   {
     title: "Compose an automation",
     text: "Chain triggers, conditions and actions in the workflow editor, then run it against the demo device world.",
-    href: "/screenshots/automation-edit.png",
+    href: screenshots.automationEdit,
   },
   {
     title: "Group devices by room",
     text: "Assign a room for location, then use groups or tags for the controls and automations that span devices.",
-    href: "/screenshots/groups.png",
+    href: screenshots.groups,
   },
 ];
 
@@ -76,7 +77,7 @@ export default async function DemoPage() {
                 : "Availability can change between checks. The launch button remains available; use the local mock-adapter path if the hosted environment is unavailable."}
             </p>
             <div className="demo-status-frames">
-              <ScreenshotFrame src="/screenshots/dashboard.png" alt="Homenavi dashboard in demo mode" />
+              <ScreenshotFrame src={screenshots.dashboard} alt="Homenavi dashboard in demo mode" />
             </div>
           </div>
         </div>
@@ -110,7 +111,7 @@ export default async function DemoPage() {
               <a className="btn secondary" href="/guides/automations">Automation guide</a>
             </div>
           </div>
-          <ScreenshotFrame src="/screenshots/automation-edit.png" alt="Automation workflow editor" />
+          <ScreenshotFrame src={screenshots.automationEdit} alt="Automation workflow editor" />
         </div>
       </section>
 

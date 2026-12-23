@@ -5,6 +5,7 @@ import "./legal.css";
 import Nav from "./components/Nav";
 import Footer from "./components/Footer";
 import ScrollRail from "./components/ScrollRail";
+import { screenshots } from "../lib/screenshots";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
       "Open source smart-home platform with a microservice core, MQTT/HDP realtime plane, and integration-first extensibility.",
     url: "https://www.homenavi.org",
     siteName: "Homenavi",
-    images: [{ url: "/screenshots/dashboard.png", width: 2880, height: 1800 }],
+    images: [{ url: screenshots.dashboard, width: 2880, height: 1800 }],
   },
   twitter: {
     card: "summary_large_image",

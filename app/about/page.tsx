@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { GlassCard, CodeBlock, ScreenshotFrame } from "../components/ui";
+import { screenshots } from "../../lib/screenshots";
 
 export const metadata: Metadata = {
   title: "About",
@@ -71,11 +72,11 @@ export default function AboutPage() {
               automation triggers feel instant rather than polled.
             </p>
           </div>
-          <ScreenshotFrame src="/screenshots/devices.png" alt="Device list with live state" />
+          <ScreenshotFrame src={screenshots.devices} alt="Device list with live state" />
         </div>
 
         <div className="feature-band reverse">
-          <ScreenshotFrame src="/screenshots/map.png" alt="Room map view of devices" />
+          <ScreenshotFrame src={screenshots.map} alt="Room map view of devices" />
           <div>
             <h2>Integrations, not plugins</h2>
             <p>
@@ -101,7 +102,7 @@ export default function AboutPage() {
               <a className="btn secondary" href="/deploy">Plan your deployment</a>
             </div>
           </div>
-          <ScreenshotFrame src="/screenshots/dashboard.png" alt="Self-hosted Homenavi dashboard" />
+          <ScreenshotFrame src={screenshots.dashboard} alt="Self-hosted Homenavi dashboard" />
         </div>
       </section>
 
