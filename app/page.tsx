@@ -5,6 +5,7 @@ import { MarketplaceProvider } from "./components/MarketplaceProvider";
 import MarketplaceRoster from "./components/home/MarketplaceRoster";
 import DeploymentTabs from "./components/DeploymentTabs";
 import ExplorePlatform from "./components/home/ExplorePlatform";
+import WalkthroughRow from "./components/WalkthroughRow";
 
 export const metadata: Metadata = {
   title: "Open, self-hostable smart-home platform",
@@ -160,7 +161,7 @@ export default async function HomePage() {
           <p>From the first paired device to daily control, assistants, and deployment, Homenavi keeps the home connected without losing your control of it.</p>
         </header>
         {WALKTHROUGH.map((step, index) => (
-          <article id={`walk-${index + 1}`} className={`walk-row${step.reverse ? " reverse" : ""}`} data-reveal key={step.route}>
+          <WalkthroughRow id={`walk-${index + 1}`} reverse={step.reverse} key={step.route}>
             <span className="walk-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <div className="walk-text" data-reveal-part>
               <p className="walk-route">{step.route}</p>
@@ -172,7 +173,7 @@ export default async function HomePage() {
             <div className="walk-media" data-reveal-part>
               {step.image ? <ScreenshotFrame src={step.image} alt={step.alt ?? ""} /> : <WalkthroughSystemFrame type={step.visual} />}
             </div>
-          </article>
+          </WalkthroughRow>
         ))}
       </section>
 

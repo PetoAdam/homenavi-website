@@ -9,6 +9,10 @@ export default function Footer() {
             to a subscription. Run it on your own box, wire it to whatever you own,
             and keep the data where it belongs.
           </p>
+          <p className="footer-tagline">
+            Demo screenshots include <a href="https://commons.wikimedia.org/wiki/File:To_Where_You_Are,_album_cover.jpg">cover art</a> by Sain (Recordiau) Cyf.,
+            licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; its background is blurred and darkened.
+          </p>
         </div>
         <div className="footer-col">
           <h4>Product</h4>

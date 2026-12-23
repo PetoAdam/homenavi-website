@@ -64,6 +64,58 @@ async function main() {
   const page = await browser.newPage();
 
   try {
+    const slowPage = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "no-preference" });
+    const hydrationErrors = [];
+    let releaseScripts;
+    let delayedScripts = 0;
+    const gate = new Promise((resolve) => { releaseScripts = resolve; });
+    slowPage.on("console", (message) => {
+      if (message.type() === "error" && /hydrat|server rendered HTML|react error #4(18|23|25)/i.test(message.text())) hydrationErrors.push(message.text());
+    });
+    slowPage.on("pageerror", (error) => hydrationErrors.push(error.message));
+    await slowPage.route("**/_next/static/**/*.js*", async (route) => {
+      delayedScripts++;
+      await gate;
+      await route.continue();
+    });
+    try {
+      await slowPage.goto(BASE + "/", { waitUntil: "commit" });
+      await slowPage.locator("[data-reveal]").first().waitFor({ state: "attached" });
+      await slowPage.waitForTimeout(300);
+      assert(delayedScripts > 0 && await slowPage.locator("[data-reveal].is-reveal-ready").count() === 0, "walkthrough rows remain unchanged before hydration");
+      releaseScripts();
+      await slowPage.waitForLoadState("networkidle");
+      await slowPage.waitForFunction(() => document.querySelectorAll("[data-reveal].is-reveal-ready").length === 9);
+      await slowPage.locator("#walk-9").scrollIntoViewIfNeeded();
+      await slowPage.waitForFunction(() => document.querySelector("#walk-9")?.classList.contains("is-revealed"));
+      assert(hydrationErrors.length === 0, `delayed hydration reports no errors (${hydrationErrors.join("; ")})`);
+      assert(await slowPage.locator("#walk-9.is-revealed").count() === 1, "walkthrough reveal still runs on scroll");
+    } finally {
+      releaseScripts();
+      await slowPage.close();
+    }
+
+    const reducedPage = await browser.newPage({ reducedMotion: "reduce" });
+    try {
+      await reducedPage.goto(BASE + "/", { waitUntil: "networkidle" });
+      const reducedOpacity = await reducedPage.locator("#walk-1 .walk-text").evaluate((element) => getComputedStyle(element).opacity);
+      assert(await reducedPage.locator("[data-reveal].is-reveal-ready").count() === 0 && reducedOpacity === "1", "reduced motion leaves walkthrough content visible");
+      const reducedTransitions = await reducedPage.locator("#walk-1 .walk-text, .explore-feature").evaluateAll((elements) => elements.every((element) => getComputedStyle(element).transitionDuration === "0s"));
+      assert(reducedTransitions, "reduced motion disables walkthrough and discovery transitions");
+    } finally {
+      await reducedPage.close();
+    }
+
+    const fallbackPage = await browser.newPage();
+    try {
+      await fallbackPage.addInitScript(() => { delete window.IntersectionObserver; });
+      await fallbackPage.goto(BASE + "/", { waitUntil: "networkidle" });
+      const fallbackOpacity = await fallbackPage.locator("#walk-1 .walk-text").evaluate((element) => getComputedStyle(element).opacity);
+      assert(await fallbackPage.locator("[data-reveal].is-reveal-ready").count() === 0 && fallbackOpacity === "1", "walkthrough remains visible without IntersectionObserver");
+    } finally {
+      await fallbackPage.close();
+    }
+
     // Design tokens on home
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
     const tokens = await page.evaluate(() => {
@@ -77,6 +129,48 @@ async function main() {
     assert(tokens.bg === "#242e3a", `design token --color-bg is #242e3a (got ${tokens.bg})`);
     assert(tokens.primary === "#39aa79", `design token --color-primary is #39aa79 (got ${tokens.primary})`);
     assert(tokens.container === "1280px", `container width token present (${tokens.container})`);
+
+    const systemSurface = await page.locator(".walk-system-frame").first().evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, border: style.borderTopColor, radius: style.borderTopLeftRadius };
+    });
+    await page.goto(BASE + "/features", { waitUntil: "networkidle" });
+    const featureSurface = await page.locator(".feature-reveal-panel").first().evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, border: style.borderTopColor, radius: style.borderTopLeftRadius, color: getComputedStyle(element.querySelector("strong")).color };
+    });
+    assert(
+      featureSurface.background === systemSurface.background && featureSurface.border === systemSurface.border && featureSurface.radius === systemSurface.radius,
+      "feature and system panels share the same glass surface, border and radius"
+    );
+    const panelContrast = contrast(parseRgb(featureSurface.color), parseRgb(featureSurface.background));
+    assert(panelContrast >= 4.5, `feature panel text contrast >= 4.5 (${panelContrast.toFixed(2)})`);
+    assert(await page.locator(".feature-reveal-panel[aria-hidden='true']").count() === 8, "decorative feature panels do not repeat screen-reader content");
+
+    for (const width of [320, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(BASE + "/", { waitUntil: "networkidle" });
+      await page.locator("#walk-6").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(750);
+      const homeFit = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+      const systemFit = await page.locator("#walk-6 .walk-system-frame").evaluate((element) => element.scrollWidth <= element.clientWidth);
+      await page.goto(BASE + "/features", { waitUntil: "networkidle" });
+      await page.locator(".feature-reveal-panel").first().scrollIntoViewIfNeeded();
+      const featureFit = await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+      assert(homeFit && systemFit && featureFit, `walkthrough panels fit at ${width}px while scrolling`);
+    }
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    await page.keyboard.press("Tab");
+    const focus = await page.evaluate(() => {
+      const element = document.activeElement;
+      const style = getComputedStyle(element);
+      return { interactive: element.matches("a, button"), outline: style.outlineStyle, width: parseFloat(style.outlineWidth) };
+    });
+    assert(focus.interactive && focus.outline !== "none" && focus.width >= 2, "keyboard navigation has a visible focus indicator");
+    const attributionLinkDisplay = await page.locator(".footer-tagline a").first().evaluate((element) => getComputedStyle(element).display);
+    assert(attributionLinkDisplay === "inline", "footer attribution links remain inline and readable");
 
     const iconLinks = await page.$$eval("link[rel]", (links) =>
       links.map((link) => ({ rel: link.getAttribute("rel"), href: link.getAttribute("href") }))

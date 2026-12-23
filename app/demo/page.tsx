@@ -47,6 +47,10 @@ export default async function DemoPage() {
             the ones you do not have yet. It is the fastest way to judge the product before you
             commit to self-hosting the full stack.
           </p>
+          <p className="demo-status-note">
+            Screenshots show the browser-only demo with simulated devices and Spotify controls.
+            The currently hosted demo may differ; simulated Spotify does not play audio.
+          </p>
           <div className="hero-cta">
             <a className="btn primary" href={DEMO_URL}>Launch the demo</a>
             <a className="btn secondary" href="/guides/quickstart">Run it locally instead</a>
