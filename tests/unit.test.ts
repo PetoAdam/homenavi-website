@@ -13,6 +13,7 @@ import Footer from "../app/components/Footer";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import FeaturesPage from "../app/features/page";
+import { screenshots } from "../lib/screenshots";
 
 describe("product screenshots", () => {
   it("uses high-resolution demo captures with a taller dashboard", () => {
@@ -25,7 +26,7 @@ describe("product screenshots", () => {
 
   it("uses the wide dashboard on features and corrects the automation filename", () => {
     const features = renderToStaticMarkup(createElement(FeaturesPage));
-    expect(features).toContain('src="/screenshots/dashboard-wide.png"');
+    expect(features).toContain(`src="${screenshots.dashboardWide}"`);
     expect(existsSync(join(process.cwd(), "public", "screenshots", "auotmation.png"))).toBe(false);
   });
 });

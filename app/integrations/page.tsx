@@ -3,6 +3,7 @@ import { GlassCard, CodeBlock, ScreenshotFrame } from "../components/ui";
 import { loadMarketplace } from "../../lib/marketplace";
 import { MarketplaceProvider } from "../components/MarketplaceProvider";
 import { MarketplaceCount, RegisteredIntegrations } from "./RegisteredIntegrations";
+import { screenshots } from "../../lib/screenshots";
 
 export const metadata: Metadata = {
   title: "Integrations",
@@ -138,14 +139,14 @@ export default async function IntegrationsPage() {
             </div>
           </div>
           <ScreenshotFrame
-            src="/screenshots/integrations-installed.png"
+            src={screenshots.integrationsInstalled}
             alt="Installed integrations in the Homenavi dashboard"
           />
         </div>
 
         <div className="feature-band reverse">
           <ScreenshotFrame
-            src="/screenshots/integrations-marketplace.png"
+            src={screenshots.integrationsMarketplace}
             alt="The Homenavi integration marketplace"
           />
           <div>

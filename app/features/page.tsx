@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader, ScreenshotFrame } from "../components/ui";
+import { screenshots } from "../../lib/screenshots";
 
 const OPERATING_MODEL_ITEMS = [
   ["01", "MCP, scoped by design", "Connect compatible assistants with OAuth 2.1 and PKCE-scoped tools for inventory, history, device control, groups, and workflow runs. The device role for voice is under development.", "ASSISTANT ACCESS"],
@@ -38,11 +39,11 @@ export default function FeaturesPage() {
               realtime HDP state keeps every connected control surface current.
             </p>
           </div>
-          <ScreenshotFrame src="/screenshots/devices.png" alt="Device inventory view" />
+          <ScreenshotFrame src={screenshots.devices} alt="Device inventory view" />
         </div>
 
         <div className="feature-band reverse">
-          <ScreenshotFrame src="/screenshots/dashboard-wide.png" alt="Dashboard with resizable widgets" />
+          <ScreenshotFrame src={screenshots.dashboardWide} alt="Dashboard with resizable widgets" />
           <div>
             <h3 className="card-title">Dashboards for every household member</h3>
             <p className="card-desc">
@@ -62,11 +63,11 @@ export default function FeaturesPage() {
               whole-home actions simple when a room is not the right target.
             </p>
           </div>
-          <ScreenshotFrame src="/screenshots/map.png" alt="Floor map editor with device placement" />
+          <ScreenshotFrame src={screenshots.map} alt="Floor map editor with device placement" />
         </div>
 
         <div className="feature-band reverse">
-          <ScreenshotFrame src="/screenshots/automation-edit.png" alt="Automation workflow editor" />
+          <ScreenshotFrame src={screenshots.automationEdit} alt="Automation workflow editor" />
           <div>
             <h3 className="card-title">Automation workflows</h3>
             <p className="card-desc">
@@ -86,7 +87,7 @@ export default function FeaturesPage() {
               steps, and auth so each integration feels native to Homenavi.
             </p>
           </div>
-          <ScreenshotFrame src="/screenshots/integrations-installed.png" alt="Installed integrations view" />
+          <ScreenshotFrame src={screenshots.integrationsInstalled} alt="Installed integrations view" />
         </div>
       </section>
 

@@ -107,6 +107,7 @@ the GitOps manifest after the GitHub Actions publication has completed.
 
 - `data/marketplace-cache.json` — fallback snapshot of the marketplace API.
 - `public/screenshots/` — browser-demo product screenshots, so the site never depends on GitHub raw at runtime. The album cover shown in dashboard screenshots is credited to [Sain (Recordiau) Cyf.](https://commons.wikimedia.org/wiki/File:To_Where_You_Are,_album_cover.jpg) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); the player also shows a blurred and darkened background derived from it.
+- Pages use content-hashed screenshot URLs from `lib/screenshots.ts` so CDN and browser caches cannot retain older images after a screenshot changes. Add new page screenshots there instead of hard-coding unversioned paths. HTML and unversioned `/screenshots/` URLs revalidate; fingerprinted Next.js assets can be cached.
 
 The static export fetches `https://marketplace.homenavi.org/api/integrations?latest=true`
 in the browser when the homepage, integrations, marketplace, detail or changelog

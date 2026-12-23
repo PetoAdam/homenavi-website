@@ -6,6 +6,7 @@ import MarketplaceRoster from "./components/home/MarketplaceRoster";
 import DeploymentTabs from "./components/DeploymentTabs";
 import ExplorePlatform from "./components/home/ExplorePlatform";
 import WalkthroughRow from "./components/WalkthroughRow";
+import { screenshots } from "../lib/screenshots";
 
 export const metadata: Metadata = {
   title: "Open, self-hostable smart-home platform",
@@ -35,7 +36,7 @@ const WALKTHROUGH: WalkthroughStep[] = [
     route: "DASHBOARD → YOUR WORKSPACE",
     title: "Build the dashboard you want to live with.",
     description: "Each person in the household can build a dashboard for their own routines. Resize and rearrange its widgets, then combine core controls with widgets contributed by your integrations.",
-    image: "/screenshots/dashboard.png",
+    image: screenshots.dashboard,
     alt: "Homenavi dashboard showing customizable widgets and live home state",
     href: "/features",
     linkLabel: "Explore dashboards",
@@ -45,7 +46,7 @@ const WALKTHROUGH: WalkthroughStep[] = [
     route: "PAIR → ORGANIZE → CONTROL",
     title: "Pair once, find every device the same way.",
     description: "The Device Hub brings supported integrations into one device inventory. Assign rooms, tags, and groups so a device can be found by place, purpose, or collection.",
-    image: "/screenshots/devices.png",
+    image: screenshots.devices,
     alt: "Homenavi device inventory with device state",
     href: "/guides/integration-setup",
     linkLabel: "Read integration setup",
@@ -56,7 +57,7 @@ const WALKTHROUGH: WalkthroughStep[] = [
     route: "MAP → ROOM → DEVICE LIST",
     title: "See the home as a place, not a pile of devices.",
     description: "Place devices on an interactive floor map, inspect room-level state, and move from spatial context into the room-filtered device inventory without losing your place.",
-    image: "/screenshots/map.png",
+    image: screenshots.map,
     alt: "Homenavi floor map showing rooms and device state",
     href: "/features",
     linkLabel: "Explore maps and rooms",
@@ -66,7 +67,7 @@ const WALKTHROUGH: WalkthroughStep[] = [
     route: "TRIGGER → CONDITIONS → ACTIONS",
     title: "Build automations with consequences.",
     description: "Compose triggers, conditions, branches, and actions around real device and integration events. Commands retain correlation and acknowledgement data, so workflows can react to outcomes rather than just send requests.",
-    image: "/screenshots/automation-edit.png",
+    image: screenshots.automationEdit,
     alt: "Homenavi automation editor with workflow steps",
     href: "/guides/automations",
     linkLabel: "Read automation guide",
@@ -77,7 +78,7 @@ const WALKTHROUGH: WalkthroughStep[] = [
     route: "INTEGRATION → HOMENAVI UI",
     title: "Extend the platform without forking its experience.",
     description: "Integrations run as independently deployed services and declare their capabilities in a manifest. Devices, setup surfaces, widgets, and automation steps appear as part of the same Homenavi system.",
-    image: "/screenshots/integrations-marketplace.png",
+    image: screenshots.integrationsMarketplace,
     alt: "Homenavi marketplace listing available integrations",
     href: "/integrations",
     linkLabel: "Explore integrations",
@@ -118,7 +119,7 @@ const WALKTHROUGH: WalkthroughStep[] = [
     route: "PWA → RESPONSIVE CONTROL → ROADMAP",
     title: "Use the control plane wherever you are.",
     description: "Homenavi is already a mobile-friendly PWA that you can install from a supported browser. A native mobile app and Matter support are planned additions to that same home model.",
-    image: "/screenshots/dashboard.png",
+    image: screenshots.dashboard,
     alt: "Homenavi dashboard shown in the web application",
     href: "/features",
     linkLabel: "Explore the platform",
@@ -150,7 +151,7 @@ export default async function HomePage() {
           </div>
         </header>
         <figure className="hero-product">
-          <img src="/screenshots/dashboard.png" alt="Homenavi dashboard showing weather, quick controls, map, climate, media, and automations" />
+          <img src={screenshots.dashboard} alt="Homenavi dashboard showing weather, quick controls, map, climate, media, and automations" />
         </figure>
       </section>
 

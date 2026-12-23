@@ -137,7 +137,9 @@ async function main() {
         );
         assert(consistent, `all nine walkthrough frames match and fit at ${width}px`);
         if (width === 320) {
-          assert(await framePage.locator(".hero-product img").getAttribute("src") === "/screenshots/dashboard.png" && await framePage.locator("#walk-1 img").getAttribute("src") === "/screenshots/dashboard.png", "homepage keeps the original dashboard image");
+          const heroImage = await framePage.locator(".hero-product img").getAttribute("src");
+          const imageSize = await framePage.locator(".hero-product img").evaluate((image) => [image.naturalWidth, image.naturalHeight]);
+          assert(/^\/_next\/static\/media\/dashboard\.[\w-]+\.png$/.test(heroImage) && heroImage === await framePage.locator("#walk-1 img").getAttribute("src") && imageSize[0] === 2880 && imageSize[1] === 1800, "homepage keeps the original dashboard image at a hashed URL");
         }
 
         await framePage.goto(BASE + "/features", { waitUntil: "networkidle" });
@@ -171,6 +173,32 @@ async function main() {
     assert(tokens.primary === "#39aa79", `design token --color-primary is #39aa79 (got ${tokens.primary})`);
     assert(tokens.container === "1280px", `container width token present (${tokens.container})`);
 
+    const dashboardUrl = await page.locator(".hero-product img").getAttribute("src");
+    const bundledDashboard = fs.readFileSync(path.join(OUT_DIR, dashboardUrl.slice(1)));
+    const sourceDashboard = fs.readFileSync(path.join(process.cwd(), "public", "screenshots", "dashboard.png"));
+    assert(bundledDashboard.equals(sourceDashboard), "hashed dashboard URL serves the current screenshot bytes");
+    const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");
+    assert(new URL(ogImage).pathname === dashboardUrl, "social preview uses the same hashed dashboard image");
+    const screenshotUrls = new Set();
+    for (const url of ["/", "/features", "/about", "/integrations", "/demo"]) {
+      await page.goto(BASE + url, { waitUntil: "networkidle" });
+      const imageUrls = await page.locator(".screenshot-frame img, .hero-product img").evaluateAll((images) => images.map((image) => image.getAttribute("src")));
+      assert(imageUrls.length > 0 && imageUrls.every((src) => /^\/_next\/static\/media\/[\w-]+\.[\w-]+\.png$/.test(src)), `${url}: screenshot images use content-hashed URLs`);
+      imageUrls.forEach((src) => screenshotUrls.add(src));
+    }
+    const screenshotLinks = await page.locator('a[href*="/_next/static/media/"]').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    assert(screenshotLinks.length === 4, "demo screenshot links use content-hashed URLs");
+    screenshotLinks.forEach((href) => screenshotUrls.add(href));
+    const matchingAssets = [...screenshotUrls].every((src) => {
+      const match = /^\/_next\/static\/media\/([\w-]+)\.[\w-]+\.png$/.exec(src);
+      if (!match) return false;
+      const source = path.join(process.cwd(), "public", "screenshots", `${match[1]}.png`);
+      const bundled = path.join(OUT_DIR, src.slice(1));
+      return fs.existsSync(source) && fs.existsSync(bundled) && fs.readFileSync(source).equals(fs.readFileSync(bundled));
+    });
+    assert(screenshotUrls.size === 9 && matchingAssets, "all nine hashed screenshot assets match their source bytes");
+
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
     const systemSurface = await page.locator(".walk-system-frame").first().evaluate((element) => {
       const style = getComputedStyle(element);
       return { background: style.backgroundColor, border: style.borderTopColor, radius: style.borderTopLeftRadius };
