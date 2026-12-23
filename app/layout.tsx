@@ -58,7 +58,7 @@ export const metadata: Metadata = {
       "Open source smart-home platform with a microservice core, MQTT/HDP realtime plane, and integration-first extensibility.",
     url: "https://www.homenavi.org",
     siteName: "Homenavi",
-    images: [{ url: "/screenshots/dashboard.png", width: 1200, height: 800 }],
+    images: [{ url: "/screenshots/dashboard.png", width: 2880, height: 1800 }],
   },
   twitter: {
     card: "summary_large_image",
@@ -76,41 +76,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ScrollRail />
         <main id="main" className="container">{children}</main>
         <Footer />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function () {
-                if (!("IntersectionObserver" in window)) return;
-                const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                if (reduce) return;
-                const targets = document.querySelectorAll(".section:not(.reveal)");
-                const io = new IntersectionObserver(function (entries) {
-                  entries.forEach(function (entry) {
-                    if (entry.isIntersecting) {
-                      entry.target.classList.add("reveal");
-                      io.unobserve(entry.target);
-                    }
-                  });
-                }, { threshold: 0.12 });
-                targets.forEach(function (t) { io.observe(t); });
-
-                const walkthroughRows = document.querySelectorAll("[data-reveal]");
-                const rowObserver = new IntersectionObserver(function (entries) {
-                  entries.forEach(function (entry) {
-                    if (entry.isIntersecting) {
-                      entry.target.classList.add("is-revealed");
-                      rowObserver.unobserve(entry.target);
-                    }
-                  });
-                }, { threshold: 0.18, rootMargin: "0px 0px -8%" });
-                walkthroughRows.forEach(function (row) {
-                  row.classList.add("is-reveal-ready");
-                  rowObserver.observe(row);
-                });
-              })();
-            `,
-          }}
-        />
       </body>
     </html>
   );

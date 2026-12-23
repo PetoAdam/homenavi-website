@@ -64,13 +64,14 @@ npm run start        # Next.js static server
 `app/globals.css` is built on the Homenavi brand palette (`frontend/src/colors.css`), refined for an enterprise editorial layout:
 
 - `--color-bg: #242e3a`, `--color-bg-deep: #1b232d`, `--color-bg-panel: #202832`
-- `--color-primary: #39aa79`, `--color-primary-soft: #57c394`, `--color-primary-deep: #1d5f43`
+- `--color-primary: #39aa79`, `--color-primary-soft: #57c394`, `--color-primary-deep: #1d5f43`, `--color-warm: #f2d89e`
 - ink layer: `--color-ink: #e9eef4`, `--color-ink-muted: #9fb0c0`, `--color-ink-soft: #7d8c99`
 - hairlines and glass surfaces (`--hairline`, `--glass`) instead of heavy card borders
-- layout vars: `--container-width: 1280px`, `--radius-card: 0.75rem`, `--section-gap: 4rem`
+- shared dark glass surfaces, warm accents, and rounded frames for product walkthroughs and feature panels
+- layout vars: `--container-width: 1280px`, `--radius-card: 1rem`, `--section-gap: 4rem`
 - background: layered radial glows, a masked 64px engineering grid, and a fine SVG noise texture
 - scroll rail: a fixed track in the left gutter at ≥1400px viewport width showing scroll progress, section ticks, an animated dot, and a compact scroll-percentage readout
-- the lowercase system-font wordmark and green dot match the mobile app; generated icon assets are used for browser and install icons
+- the lowercase system-font wordmark and warm dot match the app; generated icon assets are used for browser and install icons
 - home hero uses the product dashboard as an animated control workspace; subpages use a one-line `.hero-meta` strip
 - integration versions are normalised through `formatVersion` in `lib/integrations.ts` so `vv1.0.0` never renders
 
@@ -105,7 +106,7 @@ the GitOps manifest after the GitHub Actions publication has completed.
 ## Data
 
 - `data/marketplace-cache.json` — fallback snapshot of the marketplace API.
-- `public/screenshots/` — product screenshots vendored from the main repo docs, so the site never depends on GitHub raw at runtime.
+- `public/screenshots/` — browser-demo product screenshots, so the site never depends on GitHub raw at runtime. The album cover shown in dashboard screenshots is credited to [Sain (Recordiau) Cyf.](https://commons.wikimedia.org/wiki/File:To_Where_You_Are,_album_cover.jpg) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/); the player also shows a blurred and darkened background derived from it.
 
 The static export fetches `https://marketplace.homenavi.org/api/integrations?latest=true`
 in the browser when the homepage, integrations, marketplace, detail or changelog
@@ -119,6 +120,7 @@ for old links. Browser JavaScript and network access are required for live data.
 
 ## Testing
 
+- Product screenshots in `public/screenshots/` are 2560×1440 captures of the browser-only demo. Spotify playback and marketplace content shown there are simulated; the separately hosted demo can differ.
 - **Unit:** `tests/unit.test.ts` — 14 tests for marketplace payload normalization, capability derivation, safe guide rendering, and demo URL.
 - **Responsive E2E:** `tests/e2e-responsive.js` — responsive navigation, homepage discovery, integration roster, marketplace search/filter, and no-overflow checks at desktop and mobile viewports.
 - **Visual QA:** `tests/qa-visual.js` — design-token, contrast, image, metadata, browser favicon, iOS touch icon, Android manifest, guide, marketplace, footer, and navigation checks.

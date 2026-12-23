@@ -123,7 +123,7 @@ export default function FeaturesPage() {
           {OPERATING_MODEL_ITEMS.map(([index, title, detail, label], itemIndex) => <article className={`walk-row feature-reveal-row${itemIndex % 2 ? " reverse" : ""}`} key={title}>
             <span className="walk-index">{index}</span>
             <div className="walk-text" data-reveal-part><p className="feature-reveal-label">{label}</p><h3>{title}</h3><p>{detail}</p></div>
-            <div className="walk-media feature-reveal-panel" data-reveal-part><span>{index}</span><strong>{label}</strong><i /></div>
+            <div className="walk-media feature-reveal-panel" data-reveal-part aria-hidden="true"><span>{index}</span><strong>{label}</strong><i /></div>
           </article>)}
         </div>
       </section>

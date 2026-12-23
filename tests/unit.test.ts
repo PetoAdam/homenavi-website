@@ -10,6 +10,18 @@ import { renderToStaticMarkup } from "react-dom/server";
 import PrivacyPage from "../app/privacy/page";
 import TermsPage from "../app/terms/page";
 import Footer from "../app/components/Footer";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+describe("product screenshots", () => {
+  it("uses high-resolution demo captures with a taller dashboard", () => {
+    for (const name of ["dashboard", "dashboard-add-widget", "devices", "groups", "map", "auotmation", "automation-edit", "integrations-installed", "integrations-marketplace"]) {
+      const png = readFileSync(join(process.cwd(), "public", "screenshots", `${name}.png`));
+      expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2880, name === "dashboard" ? 1800 : 1440]);
+    }
+  });
+});
 
 describe("legal information", () => {
   it("links to both drafts, exposes navigation targets and identifies them as unfinished", () => {
